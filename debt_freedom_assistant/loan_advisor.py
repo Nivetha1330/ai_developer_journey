@@ -33,6 +33,7 @@ def get_loan_advice(loan_amount,interest_rate,monthly_emi):
     model="gemini-3.8-flash",
     input=prompt
     )
+    
 
     return response.output_text
 
