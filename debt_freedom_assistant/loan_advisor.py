@@ -8,25 +8,39 @@ from google import genai
 #     api_key=os.getenv("GEMINI_API_KEY")
 # )
 
-def get_loan_advice(client, loan_amount, interest_rate, monthly_emi):
+def get_loan_advice(client, loan_amount, interest_rate, monthly_emi,tenure_years):
     prompt = f"""
-    You are an educational loan assistant.
+    ROLE:
+    You are an educational loan assistant
+    helping Indian salaried employees understand loans and help him to close the loan and repayment strategies as no penalty for prepayment.
 
-    Explain this loan in simple language.
+    CONTEXT:
+    The user wants to close the loan as soon as possible.
 
+    LOAN DETAILS:
     Loan amount: ₹{loan_amount}
     Annual interest rate: {interest_rate}%
     Monthly EMI: ₹{monthly_emi}
+    tenure: {tenure_years} years
 
-    Please explain:
-    1. What these loan details mean.
-    2. What information is still needed to understand
-       the full repayment picture.
-    3. Three sensible questions the borrower should ask
-       before making a repayment decision.
+    TASK:
+    Explain the loan details in simple language.
+    
+    RESPONSE FORMAT:
 
-    Do not invent calculations or claim exact savings.
-    Do not recommend a financial product.
+    1. Interest Over the Life of the Loan
+    Explain how much interest you will pay over the life of the loan.
+
+    2. Prepayment Strategy
+    Suggest a strategy for prepaying the loan to minimize interest payments.
+
+    3. preclosure Benefits
+    Explain the benefits of preclosing the loan early.
+
+    RULES:
+    - Use simple English.
+
+    Keep the response organized and easy to read.
     """
     # Send request to Gemini
     response = client.interactions.create(
@@ -59,14 +73,15 @@ def collect_loan_details():
     loan_amount = get_positive_number("Enter your loan amount: ")
     interest_rate = get_positive_number("Enter your interest rate (in %): ")
     monthly_emi = get_positive_number("Enter your monthly EMI: ")
-    return loan_amount, interest_rate, monthly_emi
+    tenure_years = get_positive_number("Enter the loan tenure (in years): ")
+    return loan_amount, interest_rate, monthly_emi, tenure_years
 
 def main():
     print("Welcome to the AI Loan Advisor!")
     try:
         client = create_gemini_client()
-        loan_amount,interest_rate,monthly_emi = collect_loan_details()
-        advice = get_loan_advice(client,loan_amount,interest_rate,monthly_emi)
+        loan_amount,interest_rate,monthly_emi,tenure_years = collect_loan_details()
+        advice = get_loan_advice(client,loan_amount,interest_rate,monthly_emi,tenure_years)
         print("\n--- AI LOAN ADVISOR ---")
         print(advice if advice else "No response received.")
 
