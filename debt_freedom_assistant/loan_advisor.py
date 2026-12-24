@@ -1,14 +1,14 @@
 import os
 from google import genai
 
-# Create AI client
-# client = genai.Client("GENAI_API_KEY")
-# Connect to Gemini
-client = genai.Client(
-    api_key=os.getenv("GEMINI_API_KEY")
-)
+# # Create AI client
+# # client = genai.Client("GENAI_API_KEY")
+# # Connect to Gemini
+# client = genai.Client(
+#     api_key=os.getenv("GEMINI_API_KEY")
+# )
 
-def get_loan_advice(loan_amount,interest_rate,monthly_emi):
+def get_loan_advice(client, loan_amount, interest_rate, monthly_emi):
     prompt = f"""
     You are an educational loan assistant.
 
@@ -33,7 +33,7 @@ def get_loan_advice(loan_amount,interest_rate,monthly_emi):
     model="gemini-3.8-flash",
     input=prompt
     )
-    
+
 
     return response.output_text
 
@@ -49,18 +49,29 @@ def get_positive_number(question):
         except ValueError as e:
             print("Invalid input! Please enter a valid number.", e)
 
-def main():
-    try:
-        amount = get_positive_number("Enter your loan amount: ")
-        interest_rate = get_positive_number("Enter your interest rate (in %): ")
-        monthly_emi = get_positive_number("Enter your monthly EMI: ")
+def create_gemini_client():
+    api_key = os.getenv("GEMINI_API_KEY")
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY environment variable is not set.")
+    return genai.Client(api_key=api_key)
 
-        advice = get_loan_advice(amount, interest_rate, monthly_emi)
+def collect_loan_details():
+    loan_amount = get_positive_number("Enter your loan amount: ")
+    interest_rate = get_positive_number("Enter your interest rate (in %): ")
+    monthly_emi = get_positive_number("Enter your monthly EMI: ")
+    return loan_amount, interest_rate, monthly_emi
+
+def main():
+    print("Welcome to the AI Loan Advisor!")
+    try:
+        client = create_gemini_client()
+        loan_amount,interest_rate,monthly_emi = collect_loan_details()
+        advice = get_loan_advice(client,loan_amount,interest_rate,monthly_emi)
         print("\n--- AI LOAN ADVISOR ---")
         print(advice if advice else "No response received.")
 
     except Exception as e:
-        print(f"An error occurred: {e}")
+        print(f"Application error: {e}")
 
 if __name__ == "__main__":
     main()
